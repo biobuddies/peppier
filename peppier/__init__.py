@@ -1,7 +1,19 @@
 """Python utilities including PEP-8 wrappers."""
 
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from textwrap import dedent
+from typing import override
+
+
+class DateTimeZ(datetime):
+    """Display UTC as Z and omit fractional seconds by default."""
+
+    @override
+    def isoformat(self, sep: str = 'T', timespec: str = 'seconds') -> str:
+        """Pass timespec='microseconds' to include all stored digits."""
+        value = super().isoformat(sep, timespec)
+        return value.removesuffix('+00:00') + 'Z' if value.endswith('+00:00') else value
 
 
 def compact[K, V](
@@ -23,6 +35,11 @@ def compact[K, V](
 def identity[T](value: T, /) -> T:
     """Return value unchanged, for interfaces requiring a callable."""
     return value
+
+
+def nowz() -> DateTimeZ:
+    """Return the current UTC time, retaining fractional seconds for arithmetic."""
+    return DateTimeZ.now(UTC)
 
 
 def undent(string: str) -> str:

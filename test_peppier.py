@@ -1,6 +1,7 @@
 """Test peppier utilities."""
 
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta, timezone
 from os import getenv
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from numpy import array
 from pandas import DataFrame
 from pytest import MonkeyPatch, mark
 
-from peppier import compact, identity, undent
+from peppier import DateTimeZ, compact, identity, nowz, undent
 
 
 @mark.parametrize(
@@ -57,6 +58,25 @@ def test_compact_environment(monkeypatch: MonkeyPatch) -> None:
 @mark.parametrize('value', (None, 0, '', [], object()))
 def test_identity(value: object) -> None:
     assert identity(value) is value
+
+
+def test_nowz() -> None:
+    before = datetime.now(UTC)
+    current = nowz()
+    assert isinstance(current, DateTimeZ)
+    assert current.tzinfo is UTC
+    assert before <= current <= datetime.now(UTC)
+
+
+def test_nowz_format() -> None:
+    current = DateTimeZ(2026, 12, 23, 14, 33, 28, 987654, tzinfo=UTC)
+    assert current.isoformat() == '2026-12-23T14:33:28Z'
+    assert str(current) == '2026-12-23 14:33:28Z'
+    assert current.isoformat(timespec='milliseconds') == '2026-12-23T14:33:28.987Z'
+    assert datetime.fromisoformat(current.isoformat(timespec='microseconds')) == current
+    local = current.astimezone(timezone(timedelta(hours=2)))
+    assert local.isoformat() == '2026-12-23T16:33:28+02:00'
+    assert current.replace(tzinfo=None).isoformat() == '2026-12-23T14:33:28'
 
 
 @mark.parametrize(

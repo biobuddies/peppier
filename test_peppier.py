@@ -36,7 +36,7 @@ def test_compact_ambiguous(value: object) -> None:
 
 
 def test_compact_environment(monkeypatch: MonkeyPatch) -> None:
-    """Forward only set variables, like measles test_integration.py downstream_environment()."""
+    """Forward only set variables, like meek test_integration.py downstream_environment()."""
     monkeypatch.delenv('GITHUB_TOKEN', raising=False)
     monkeypatch.setenv('SSL_CERT_FILE', '/etc/ssl/cert.pem')
     assert (
